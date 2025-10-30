@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            /* Background gradasi biru ke ungu */
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Indikator giliran pemain */
+        .turn-indicator {
+            color: white;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        /* Papan permainan 3x3 */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 120px);
+            grid-gap: 10px;
+            margin: 0 auto 30px;
+            justify-content: center;
+        }
+
+        /* Setiap kotak di papan */
+        .cell {
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            font-size: 3rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        /* Efek hover pada kotak */
+        .cell:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Kotak yang sudah terisi tidak bisa di-hover */
+        .cell.taken {
+            cursor: not-allowed;
+        }
+
+        .cell.taken:hover {
+            transform: none;
+        }
+
+        /* Animasi saat X atau O muncul */
+        .cell.animate {
+            animation: pop 0.3s ease;
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(0);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Tombol restart */
+        .restart-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .restart-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Pesan kemenangan/seri */
+        .message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 40px 60px;
+            border-radius: 20px;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.4s ease;
+        }
+
+        /* Animasi munculnya pesan */
+        .message.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+
+        /* Overlay gelap di belakang pesan */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Tic Tac Toe</h1>
+        <div class="turn-indicator" id="turnIndicator">Giliran: Player X</div>
+        
+        <!-- Papan permainan 3x3 -->
+        <div class="board" id="board">
+            <div class="cell" data-index="0"></div>
+            <div class="cell" data-index="1"></div>
+            <div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div>
+            <div class="cell" data-index="4"></div>
+            <div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div>
+            <div class="cell" data-index="7"></div>
+            <div class="cell" data-index="8"></div>
+        </div>
+
+        <button class="restart-btn" id="restartBtn">🔄 Restart Game</button>
+    </div>
+
+    <!-- Overlay dan pesan kemenangan -->
+    <div class="overlay" id="overlay"></div>
+    <div class="message" id="message"></div>
+
+    <script>
+        // Variabel global untuk game
+        let currentPlayer = 'X'; // Pemain yang sedang bermain
+        let gameBoard = ['', '', '', '', '', '', '', '', '']; // Array untuk menyimpan state papan
+        let gameActive = true; // Status apakah game masih berlangsung
+
+        // Kombinasi menang yang mungkin
+        const winningConditions = [
+            [0, 1, 2], // Baris 1
+            [3, 4, 5], // Baris 2
+            [6, 7, 8], // Baris 3
+            [0, 3, 6], // Kolom 1
+            [1, 4, 7], // Kolom 2
+            [2, 5, 8], // Kolom 3
+            [0, 4, 8], // Diagonal kiri-kanan
+            [2, 4, 6]  // Diagonal kanan-kiri
+        ];
+
+        // Ambil semua elemen DOM
+        const cells = document.querySelectorAll('.cell');
+        const turnIndicator = document.getElementById('turnIndicator');
+        const restartBtn = document.getElementById('restartBtn');
+        const message = document.getElementById('message');
+        const overlay = document.getElementById('overlay');
+
+        // Inisialisasi: tambahkan event listener ke setiap kotak
+        cells.forEach(cell => {
+            cell.addEventListener('click', handleCellClick);
+        });
+
+        // Tombol restart
+        restartBtn.addEventListener('click', restartGame);
+        overlay.addEventListener('click', hideMessage);
+
+        // Fungsi ketika kotak diklik
+        function handleCellClick(e) {
+            const cell = e.target;
+            const index = cell.getAttribute('data-index');
+
+            // Cek apakah kotak sudah terisi atau game sudah selesai
+            if (gameBoard[index] !== '' || !gameActive) {
+                return;
+            }
+
+            // Update kotak dengan X atau O
+            gameBoard[index] = currentPlayer;
+            cell.textContent = currentPlayer;
+            cell.classList.add('taken', 'animate');
+
+            // Cek apakah ada pemenang
+            checkResult();
+        }
+
+        // Fungsi untuk mengecek hasil permainan
+        function checkResult() {
+            let roundWon = false;
+
+            // Cek setiap kombinasi menang
+            for (let condition of winningConditions) {
+                const [a, b, c] = condition;
+                if (gameBoard[a] === '' || gameBoard[b] === '' || gameBoard[c] === '') {
+                    continue;
+                }
+                if (gameBoard[a] === gameBoard[b] && gameBoard[b] === gameBoard[c]) {
+                    roundWon = true;
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                // Ada pemenang!
+                showMessage(`🎉 Player ${currentPlayer} Wins!`);
+                gameActive = false;
+                return;
+            }
+
+            // Cek apakah papan penuh (seri)
+            if (!gameBoard.includes('')) {
+                showMessage('🤝 Draw!');
+                gameActive = false;
+                return;
+            }
+
+            // Ganti pemain
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            turnIndicator.textContent = `Giliran: Player ${currentPlayer}`;
+        }
+
+        // Fungsi untuk menampilkan pesan kemenangan/seri
+        function showMessage(text) {
+            message.textContent = text;
+            overlay.classList.add('show');
+            message.classList.add('show');
+        }
+
+        // Fungsi untuk menyembunyikan pesan
+        function hideMessage() {
+            overlay.classList.remove('show');
+            message.classList.remove('show');
+        }
+
+        // Fungsi restart game
+        function restartGame() {
+            // Reset semua variabel
+            currentPlayer = 'X';
+            gameBoard = ['', '', '', '', '', '', '', '', ''];
+            gameActive = true;
+            turnIndicator.textContent = 'Giliran: Player X';
+
+            // Bersihkan semua kotak
+            cells.forEach(cell => {
+                cell.textContent = '';
+                cell.classList.remove('taken', 'animate');
+            });
+
+            // Sembunyikan pesan jika ada
+            hideMessage();
+        }
+    </script>
+</body>
+</html>
